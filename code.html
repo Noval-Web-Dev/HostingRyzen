@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SAMP RYZEN - Hosting Berkelas Ryzen 9</title>
+
+<!-- Icons + GSAP -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+
+<style>
+  /* ---------- ROOT & BASE ---------- */
+  :root{
+    --primary:#e63946;
+    --primary-2:#ff6b6b;
+    --bg:#0f1724;
+    --card:#0f1728;
+    --glass: rgba(255,255,255,0.04);
+    --text:#e6eef6;
+    --muted: rgba(230,230,230,0.65);
+    --neon: 0 0 18px rgba(230,57,70,0.18);
+    --transition: all .28s cubic-bezier(.2,.9,.2,1);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, "Segoe UI", system-ui, Arial;
+    background: linear-gradient(180deg,#05060a 0%, #071026 100%);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    transition:var(--transition);
+    overflow-x: hidden;
+  }
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- HEADER ---------- */
+  header{
+    position:fixed;
+    top:0;left:0;right:0;
+    backdrop-filter: blur(6px);
+    background: linear-gradient(90deg, rgba(10,10,12,0.45), rgba(10,10,12,0.25));
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    z-index:999;
+  }
+  .header-inner{
+    max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;
+    justify-content:space-between;
+  }
+  .brand{display:flex;gap:12px;align-items:center;font-weight:700;font-size:1.15rem}
+  .brand .logo{width:44px;height:44px;border-radius:10px;background:#fff;color:var(--primary);display:flex;align-items:center;justify-content:center;box-shadow:var(--neon)}
+  nav ul{display:flex;gap:18px;list-style:none;margin:0;padding:0;align-items:center}
+  nav a{color:var(--muted);font-weight:600;padding:6px 8px;border-radius:8px;transition:var(--transition)}
+  nav a:hover{color:var(--text);background:rgba(255,255,255,0.02)}
+  .actions{display:flex;gap:12px;align-items:center}
+  .theme-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:10px;color:var(--muted);cursor:pointer}
+  .mobile-toggle{display:none}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    height:92vh;
+    display:flex;align-items:center;position:relative;padding:110px 20px 40px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 100%), url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS57xo1mR8K5J9R9giarb6MCRxzcHGQwFX8Ei0X1LlPD6NQqjLZx40Y83Li&s=10') center/cover no-repeat;
+  }
+  .hero-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:center}
+  .hero-left h1{font-size:3.2rem;line-height:1.02;margin-bottom:12px;filter: drop-shadow(0 8px 40px rgba(0,0,0,0.6))}
+  .hero-left p{color:var(--muted);margin-bottom:18px;font-size:1.05rem;max-width:640px}
+  .btn-primary{background:linear-gradient(90deg,var(--primary),var(--primary-2));color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;display:inline-flex;gap:10px;align-items:center;box-shadow:var(--neon);border:0;cursor:pointer;transition:var(--transition)}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 14px;border-radius:10px;color:var(--muted);cursor:pointer}
+
+  /* small callout card */
+  .card-callout{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;color:var(--text);box-shadow:0 8px 30px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.03)}
+
+  /* ---------- FEATURES / PRODUCTS ---------- */
+  .section{max-width:1200px;margin:40px auto;padding:20px}
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .feature{background:var(--card);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+  .feature h4{margin-bottom:8px;color:var(--primary)}
+  .feature p{color:var(--muted);font-size:0.95rem}
+
+  /* products */
+  .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .product-card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.12));
+    border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.03);
+    transition: transform .35s cubic-bezier(.2,.9,.2,1), box-shadow .35s;
+  }
+  .product-card:hover{transform:translateY(-10px);box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+  .product-media{height:160px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center}
+  .product-media img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease, opacity .5s ease}
+  .product-card:hover .product-media img{transform:scale(1.12);opacity:.92}
+  .product-body{padding:14px}
+  .price{font-weight:800;color:var(--primary);margin-top:6px}
+
+  /* ---------- GALLERY ---------- */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .gallery-item{height:160px;border-radius:10px;overflow:hidden;position:relative;cursor:pointer}
+  .gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform .5s;display:block}
+  .gallery-item:hover img{transform:scale(1.06)}
+
+  /* ---------- FOOTER with GIF & Ryzen image ---------- */
+  footer{margin-top:40px;background:linear-gradient(180deg,#02030a 0%, #071027 100%);padding:40px 20px 80px;border-top:1px solid rgba(255,255,255,0.03)}
+  .footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 420px;gap:20px;align-items:start}
+  .footer-left h3{color:var(--primary);margin-bottom:12px}
+  .footer-left p{color:var(--muted);margin-bottom:12px}
+  /* big landscape GIF area */
+  .footer-gif{
+    width:100%;height:220px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.03);box-shadow:0 16px 60px rgba(0,0,0,0.6);
+    margin-bottom:12px;background:#000;display:flex;align-items:center;justify-content:center;
+  }
+  .footer-gif img{width:100%;height:100%;object-fit:cover;display:block}
+  /* ryzen image */
+  .ryzen-card{background:linear-gradient(180deg, rgba(230,57,70,0.04), rgba(0,0,0,0.06));padding:14px;border-radius:12px;text-align:center;border:1px solid rgba(255,255,255,0.03)}
+  .ryzen-card img{max-width:100%;height:auto;border-radius:8px;box-shadow:0 20px 50px rgba(230,57,70,0.06)}
+  .ryzen-caption{margin-top:10px;color:var(--muted);font-size:0.95rem}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:980px){
+    .hero-grid{grid-template-columns:1fr}
+    .footer-inner{grid-template-columns:1fr}
+    nav ul{display:none}
+    .mobile-toggle{display:block}
+  }
+  @media(max-width:560px){
+    .hero-left h1{font-size:1.8rem}
+    .footer-gif{height:140px}
+  }
+
+  /* ---------- DARK MODE CLASS (JS toggles body.dark) ---------- */
+  body.dark {
+    --primary:#ff5b6b;
+    --primary-2:#ff8b9a;
+    --card:#0b0b11;
+    --muted: rgba(255,255,255,0.68);
+  }
+</style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo"><i class="fa-solid fa-microchip"></i></div>
+        <div>
+          <div style="font-size:.95rem">SAMP RYZEN</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:2px">Hosting Berkelas • Ryzen 9 Power</div>
+        </div>
+      </div>
+
+      <nav>
+        <ul>
+          <li><a href="#">Beranda</a></li>
+          <li><a href="#produk">Produk</a></li>
+          <li><a href="#galeri">Galeri</a></li>
+          <li><a href="#kontak">Kontak</a></li>
+        </ul>
+      </nav>
+
+      <div class="actions">
+        <button class="theme-btn theme-toggle" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <button class="btn-ghost" onclick="document.getElementById('produk').scrollIntoView({behavior:'smooth'})">Lihat Paket</button>
+        <button class="mobile-toggle" aria-label="menu" style="display:none"><i class="fa-solid fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" role="banner">
+    <div class="hero-grid">
+      <div class="hero-left">
+        <h1>Performa Hosting Ekstrem dengan <span style="color:var(--primary)">AMD Ryzen 9</span></h1>
+        <p>Dedicated NVMe, low-latency network, proteksi DDoS, dan support 24/7. Cocok untuk server game, website, dan aplikasi yang butuh tenaga besar.</p>
+
+        <div style="display:flex;gap:12px;margin-top:18px;align-items:center">
+          <button class="btn-primary" onclick="document.getElementById('produk').scrollIntoView({behavior:'smooth'})">
+            <i class="fa-solid fa-bolt"></i> Pesan Sekarang Ke Discord
+          </button>
+          <button class="btn-ghost" onclick="window.alert('Discord: https://discord.com/invite/FQ6fcj5V6U')">
+            <i class="fa-solid fa-phone"></i> Join Discord Kami
+          </button>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:12px">
+          <div class="card-callout">
+            <strong>Diskon Launching</strong>
+            <div style="color:var(--muted);font-size:0.95rem">Up to 20% untuk 100 pelanggan pertama</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- small visual / hero card -->
+      <aside class="card-callout" style="display:flex;flex-direction:column;gap:12px">
+        <div style="font-weight:700;color:var(--primary)">Spesifikasi Unggulan</div>
+        <ul style="list-style:none;padding:0;margin:0;color:var(--muted)">
+          <li>• AMD Ryzen 9 (Multi-Core)</li>
+          <li>• NVMe SSD RAID</li>
+          <li>• Uptime 99.99% & DDoS Protection</li>
+          <li>• Support 24/7 via Ticket & WA</li>
+        </ul>
+        <div style="margin-top:auto">
+          <small style="color:var(--muted)">Termasuk panel kontrol & backup harian</small>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="produk">
+    <h2 style="color:var(--primary);margin-bottom:12px">Paket Kami</h2>
+    <div class="products">
+      <!-- Product 1 -->
+      <article class="product-card">
+        <div class="product-media">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAlWO1CpLcciJrJOebdgKtzfnQGi877kabOG6VjTi5XMVfNBkBgUDO3PUu&s=10" alt="Paket Dasar">
+        </div>
+        <div class="product-body">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700">Paket Dasar</div>
+              <div style="color:var(--muted);font-size:.92rem">Cocok untuk Memulai Server</div>
+            </div>
+            <div style="text-align:right">
+              <div class="price">RP20.000 <small style="color:var(--muted);font-weight:600">/bln</small></div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+          </div>
+        </div>
+      </article>
+
+      <!-- Product 2 -->
+      <article class="product-card">
+        <div class="product-media">
+          <img src="https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=1200&auto=format&fit=crop&s=example" alt="Paket Pro">
+        </div>
+        <div class="product-body">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700">Paket Pro</div>
+              <div style="color:var(--muted);font-size:.92rem">Untuk server Samp Yang Database Nya Gede</div>
+            </div>
+            <div style="text-align:right">
+              <div class="price">RP40.000 <small style="color:var(--muted);font-weight:600">/bln</small></div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+          </div>
+        </div>
+      </article>
+
+      <!-- Product 3 (popular) -->
+      <article class="product-card" style="border:2px solid rgba(230,57,70,0.14);transform:scale(1);">
+        <div class="product-media">
+          <img src="https://images.unsplash.com/photo-1509395176047-4a66953fd231?q=80&w=1200&auto=format&fit=crop&s=example" alt="Paket Ryzen">
+        </div>
+        <div class="product-body">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:800;color:var(--primary)">Paket Ryzen</div>
+              <div style="color:var(--muted);font-size:.92rem">Performa premium</div>
+            </div>
+            <div style="text-align:right">
+              <div class="price">RP70.000 <small style="color:var(--muted);font-weight:600">/bln</small></div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section" id="galeri">
+    <h2 style="color:var(--primary);margin-bottom:12px">Galeri</h2>
+    <div class="gallery" aria-label="galeri gambar">
+      <div class="gallery-item"><img src="https://cdn.discordapp.com/attachments/1403707693742424175/1403926792699383829/file_00000000cb0c61fa9f626ada26d5b679.png?ex=689aa5b7&is=68995437&hm=2051d662c5acdf2bd5c47de4c4c55db82f8795a10a6380213ba4d73e03b13eba&" alt=""></div>
+      <div class="gallery-item"><img src="https://cdn.discordapp.com/attachments/1360950732903288842/1403972341024821308/b63553da-1fa7-4bfe-bf1e-fd465c122a01.jpg?ex=689ad022&is=68997ea2&hm=71a03252961dd087d960fd3fc983a83cfdd117f5db04998c0b0d8fb21cf843b1&" alt=""></div>
+      <div class="gallery-item"><img src="https://cdn.discordapp.com/attachments/1403723024905146440/1403749921558888660/ai_repair_20250807140511969.jpg?ex=689aa9bd&is=6899583d&hm=ef8d211f436e733e43aaac855761e902c71f7cc65409f4462d17723880f67d5f&" alt=""></div>
+      <div class="gallery-item"><img src="https://cdn.discordapp.com/attachments/1403727692989464678/1403748957116563466/image-6.png?ex=689aa8d7&is=68995757&hm=cefecdeb5a6266a028ad2213237c8a6e97dcd08487b8648856635e2278e8c2d8&" alt=""></div>
+    </div>
+  </section>
+
+  <!-- FOOTER: GIF landscape + Ryzen image -->
+  <footer id="kontak">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <h3>Kecepatan & Tenaga</h3>
+        <p>Perlihatkan performa nyata dengan visual: di bawah ini ada GIF landscape (animasi) yang memperkuat kesan "powerful" — dan foto prosesor Ryzen 9 di sampingnya.</p>
+
+        <!-- BIG GIF LANDSCAPE
+             Ganti `src` dibawah dengan URL GIF landscape milikmu (landscape, wide).
+             Contoh placeholder: GIF di-hosting di storage kamu atau CDN.
+        -->
+        <div class="footer-gif" aria-hidden="false">
+          <img id="footerGif" src="bkp.gif" alt="Landscape animated gif (ganti dengan milikmu)">
+        </div>
+
+        <p style="color:var(--muted);font-size:.92rem">Note: ganti GIF dengan file landscape terbaikmu agar tampilan footer makin dramatis.</p>
+      </div>
+
+      <!-- RYZEN IMAGE CARD -->
+      <aside class="ryzen-card">
+        <!-- Ganti src berikut dengan foto prosesor Ryzen 9 asli yang kamu punya -->
+        <img id="ryzenImg" src="" alt="AMD Ryzen 9 (ganti dengan foto kamu)">
+        <div class="ryzen-caption">AMD Ryzen 9 — Performa Multi-Core untuk Hosting Kelas Server</div>
+      </aside>
+    </div>
+
+    <div style="max-width:1200px;margin:28px auto 0;padding:0 20px;color:var(--muted);font-size:.9rem;text-align:center">
+      © <span id="year"></span> SAMP RYZEN • All rights reserved • <a href="#" style="color:var(--primary)">Privacy</a>
+    </div>
+  </footer>
+
+  <!-- SIMPLE MODALS / SCRIPT (GSAP + theme + small interactions) -->
+  <script>
+    // set year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Theme toggle
+    const themeBtn = document.querySelector('.theme-toggle');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const icon = themeBtn.querySelector('i');
+      icon.classList.toggle('fa-moon');
+      icon.classList.toggle('fa-sun');
+    });
+
+    // Basic interactions
+    function addToCart(name){
+      alert('Menambahkan ke keranjang: ' + name);
+    }
+    function showSpecs(name){
+      alert('Spesifikasi untuk: ' + name + '\\n- CPU: AMD Ryzen 9\\n- Storage: NVMe\\n- Bandwidth: Unmetered');
+    }
+
+    // GSAP Animations (subtle)
+    gsap.from('.brand', {opacity:0, x:-20, duration:0.8});
+    gsap.from('.hero-left h1', {opacity:0, y:30, duration:1, delay:0.2});
+    gsap.from('.hero-left p', {opacity:0, y:20, duration:0.9, delay:0.35});
+    gsap.from('.product-card', {opacity:0, y:30, stagger:0.12, duration:0.7, delay:0.4, ease:'power2.out'});
+
+    // Accessibility: if gif is heavy, allow user to replace source quickly via prompt (optional)
+    // NOTE: This is just a helper for testing — remove in production if undesired.
+    window.replaceFooterGif = function(){
+      const url = prompt('Masukkan URL GIF landscape baru (http...):');
+      if(url) document.getElementById('footerGif').src = url;
+    };
+    window.replaceRyzenImg = function(){
+      const url = prompt('Masukkan URL foto Ryzen 9 (http...):');
+      if(url) document.getElementById('ryzenImg').src = url;
+    };
+
+    // optional: keyboard shortcuts for quick replace (Ctrl+G / Ctrl+R) -- helpful for development only
+    document.addEventListener('keydown', (e)=> {
+      if(e.ctrlKey && e.key.toLowerCase()==='g') replaceFooterGif();
+      if(e.ctrlKey && e.key.toLowerCase()==='r') replaceRyzenImg();
+    });
+  </script>
+</body>
+</html>
